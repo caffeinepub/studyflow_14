@@ -89,6 +89,15 @@ export class ExternalBlob {
         return this;
     }
 }
+export interface FriendRequest {
+    displayName: string;
+    from: Principal;
+}
+export interface MCQStats {
+    attempted: bigint;
+    subject: string;
+    correct: bigint;
+}
 export interface StudySession {
     subject: string;
     scheduledDate: bigint;
@@ -96,9 +105,9 @@ export interface StudySession {
     durationMinutes: bigint;
     notes?: string;
 }
-export interface FriendRequest {
-    displayName: string;
-    from: Principal;
+export interface SubjectProgress {
+    subject: string;
+    totalMinutes: bigint;
 }
 export interface UserProfile {
     displayName: string;
@@ -116,6 +125,7 @@ export enum UserRole {
 }
 export interface backendInterface {
     _initializeAccessControlWithSecret(userSecret: string): Promise<void>;
+    addSubject(name: string): Promise<void>;
     assignCallerUserRole(user: Principal, role: UserRole): Promise<void>;
     assignRole(user: Principal, role: UserRole): Promise<void>;
     createSession(subject: string, scheduledDate: bigint, durationMinutes: bigint, notes: string | null): Promise<bigint>;
@@ -128,11 +138,17 @@ export interface backendInterface {
     getFriendStats(friend: Principal): Promise<UserProfile>;
     getFriends(): Promise<Array<[Principal, UserProfile]>>;
     getIncomingRequests(): Promise<Array<FriendRequest>>;
+    getMCQStats(): Promise<Array<MCQStats>>;
     getMotivationalQuotes(): Promise<Array<string>>;
-    getMyProfile(): Promise<UserProfile>;
+    getMyProfile(): Promise<UserProfile | null>;
     getSession(id: bigint): Promise<StudySession>;
+    getSubjectProgress(): Promise<Array<SubjectProgress>>;
+    getSubjects(): Promise<Array<string>>;
     getUserProfile(user: Principal): Promise<UserProfile | null>;
     isCallerAdmin(): Promise<boolean>;
+    logMCQ(subject: string, attempted: bigint, correct: bigint): Promise<void>;
+    logSubjectProgress(subject: string, minutes: bigint): Promise<void>;
+    removeSubject(name: string): Promise<void>;
     respondFriendRequest(from: Principal, accept: boolean): Promise<void>;
     saveCallerUserProfile(profile: UserProfile): Promise<void>;
     sendFriendRequest(to: Principal): Promise<boolean>;
@@ -154,6 +170,20 @@ export class Backend implements backendInterface {
             }
         } else {
             const result = await this.actor._initializeAccessControlWithSecret(arg0);
+            return result;
+        }
+    }
+    async addSubject(arg0: string): Promise<void> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.addSubject(arg0);
+                return result;
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.addSubject(arg0);
             return result;
         }
     }
@@ -325,6 +355,20 @@ export class Backend implements backendInterface {
             return result;
         }
     }
+    async getMCQStats(): Promise<Array<MCQStats>> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.getMCQStats();
+                return result;
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.getMCQStats();
+            return result;
+        }
+    }
     async getMotivationalQuotes(): Promise<Array<string>> {
         if (this.processError) {
             try {
@@ -339,18 +383,18 @@ export class Backend implements backendInterface {
             return result;
         }
     }
-    async getMyProfile(): Promise<UserProfile> {
+    async getMyProfile(): Promise<UserProfile | null> {
         if (this.processError) {
             try {
                 const result = await this.actor.getMyProfile();
-                return result;
+                return from_candid_opt_n9(this._uploadFile, this._downloadFile, result);
             } catch (e) {
                 this.processError(e);
                 throw new Error("unreachable");
             }
         } else {
             const result = await this.actor.getMyProfile();
-            return result;
+            return from_candid_opt_n9(this._uploadFile, this._downloadFile, result);
         }
     }
     async getSession(arg0: bigint): Promise<StudySession> {
@@ -365,6 +409,34 @@ export class Backend implements backendInterface {
         } else {
             const result = await this.actor.getSession(arg0);
             return from_candid_StudySession_n6(this._uploadFile, this._downloadFile, result);
+        }
+    }
+    async getSubjectProgress(): Promise<Array<SubjectProgress>> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.getSubjectProgress();
+                return result;
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.getSubjectProgress();
+            return result;
+        }
+    }
+    async getSubjects(): Promise<Array<string>> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.getSubjects();
+                return result;
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.getSubjects();
+            return result;
         }
     }
     async getUserProfile(arg0: Principal): Promise<UserProfile | null> {
@@ -392,6 +464,48 @@ export class Backend implements backendInterface {
             }
         } else {
             const result = await this.actor.isCallerAdmin();
+            return result;
+        }
+    }
+    async logMCQ(arg0: string, arg1: bigint, arg2: bigint): Promise<void> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.logMCQ(arg0, arg1, arg2);
+                return result;
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.logMCQ(arg0, arg1, arg2);
+            return result;
+        }
+    }
+    async logSubjectProgress(arg0: string, arg1: bigint): Promise<void> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.logSubjectProgress(arg0, arg1);
+                return result;
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.logSubjectProgress(arg0, arg1);
+            return result;
+        }
+    }
+    async removeSubject(arg0: string): Promise<void> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.removeSubject(arg0);
+                return result;
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.removeSubject(arg0);
             return result;
         }
     }

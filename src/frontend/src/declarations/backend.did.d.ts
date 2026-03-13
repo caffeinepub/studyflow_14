@@ -11,6 +11,11 @@ import type { IDL } from '@icp-sdk/core/candid';
 import type { Principal } from '@icp-sdk/core/principal';
 
 export interface FriendRequest { 'displayName' : string, 'from' : Principal }
+export interface MCQStats {
+  'attempted' : bigint,
+  'subject' : string,
+  'correct' : bigint,
+}
 export interface StudySession {
   'subject' : string,
   'scheduledDate' : bigint,
@@ -19,6 +24,7 @@ export interface StudySession {
   'notes' : [] | [string],
 }
 export interface StudyStat { 'date' : string, 'totalMinutes' : bigint }
+export interface SubjectProgress { 'subject' : string, 'totalMinutes' : bigint }
 export interface UserProfile {
   'displayName' : string,
   'sessionsCompleted' : bigint,
@@ -29,6 +35,7 @@ export type UserRole = { 'admin' : null } |
   { 'guest' : null };
 export interface _SERVICE {
   '_initializeAccessControlWithSecret' : ActorMethod<[string], undefined>,
+  'addSubject' : ActorMethod<[string], undefined>,
   'assignCallerUserRole' : ActorMethod<[Principal, UserRole], undefined>,
   'assignRole' : ActorMethod<[Principal, UserRole], undefined>,
   'createSession' : ActorMethod<
@@ -44,11 +51,17 @@ export interface _SERVICE {
   'getFriendStats' : ActorMethod<[Principal], UserProfile>,
   'getFriends' : ActorMethod<[], Array<[Principal, UserProfile]>>,
   'getIncomingRequests' : ActorMethod<[], Array<FriendRequest>>,
+  'getMCQStats' : ActorMethod<[], Array<MCQStats>>,
   'getMotivationalQuotes' : ActorMethod<[], Array<string>>,
-  'getMyProfile' : ActorMethod<[], UserProfile>,
+  'getMyProfile' : ActorMethod<[], [] | [UserProfile]>,
   'getSession' : ActorMethod<[bigint], StudySession>,
+  'getSubjectProgress' : ActorMethod<[], Array<SubjectProgress>>,
+  'getSubjects' : ActorMethod<[], Array<string>>,
   'getUserProfile' : ActorMethod<[Principal], [] | [UserProfile]>,
   'isCallerAdmin' : ActorMethod<[], boolean>,
+  'logMCQ' : ActorMethod<[string, bigint, bigint], undefined>,
+  'logSubjectProgress' : ActorMethod<[string, bigint], undefined>,
+  'removeSubject' : ActorMethod<[string], undefined>,
   'respondFriendRequest' : ActorMethod<[Principal, boolean], undefined>,
   'saveCallerUserProfile' : ActorMethod<[UserProfile], undefined>,
   'sendFriendRequest' : ActorMethod<[Principal], boolean>,

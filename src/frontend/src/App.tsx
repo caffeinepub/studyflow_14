@@ -1,5 +1,6 @@
 import { Toaster } from "@/components/ui/sonner";
 import {
+  BarChart2,
   BookOpen,
   CalendarDays,
   Home,
@@ -15,10 +16,18 @@ import CalendarTab from "./components/CalendarTab";
 import HomeTab from "./components/HomeTab";
 import MusicTab from "./components/MusicTab";
 import PlannerTab from "./components/PlannerTab";
+import ProgressTab from "./components/ProgressTab";
 import TimerTab from "./components/TimerTab";
 import { useTheme } from "./hooks/useTheme";
 
-type Tab = "home" | "timer" | "planner" | "music" | "calendar" | "chat";
+type Tab =
+  | "home"
+  | "timer"
+  | "planner"
+  | "calendar"
+  | "progress"
+  | "music"
+  | "chat";
 
 const STREAMS = [
   {
@@ -67,6 +76,7 @@ const NAV_ITEMS: {
   { id: "timer", label: "Timer", Icon: Timer },
   { id: "planner", label: "Planner", Icon: BookOpen },
   { id: "calendar", label: "Calendar", Icon: CalendarDays },
+  { id: "progress", label: "Progress", Icon: BarChart2 },
   { id: "music", label: "Music", Icon: Music2 },
   { id: "chat", label: "AI Chat", Icon: MessageSquare },
 ];
@@ -155,6 +165,7 @@ export default function App() {
         {activeTab === "timer" && <TimerTab />}
         {activeTab === "planner" && <PlannerTab />}
         {activeTab === "calendar" && <CalendarTab />}
+        {activeTab === "progress" && <ProgressTab />}
         {activeTab === "music" && (
           <MusicTab
             activeStreamId={activeStreamId}

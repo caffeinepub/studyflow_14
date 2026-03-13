@@ -33,9 +33,19 @@ export const FriendRequest = IDL.Record({
   'displayName' : IDL.Text,
   'from' : IDL.Principal,
 });
+export const MCQStats = IDL.Record({
+  'attempted' : IDL.Nat,
+  'subject' : IDL.Text,
+  'correct' : IDL.Nat,
+});
+export const SubjectProgress = IDL.Record({
+  'subject' : IDL.Text,
+  'totalMinutes' : IDL.Nat,
+});
 
 export const idlService = IDL.Service({
   '_initializeAccessControlWithSecret' : IDL.Func([IDL.Text], [], []),
+  'addSubject' : IDL.Func([IDL.Text], [], []),
   'assignCallerUserRole' : IDL.Func([IDL.Principal, UserRole], [], []),
   'assignRole' : IDL.Func([IDL.Principal, UserRole], [], []),
   'createSession' : IDL.Func(
@@ -60,15 +70,21 @@ export const idlService = IDL.Service({
       ['query'],
     ),
   'getIncomingRequests' : IDL.Func([], [IDL.Vec(FriendRequest)], ['query']),
+  'getMCQStats' : IDL.Func([], [IDL.Vec(MCQStats)], ['query']),
   'getMotivationalQuotes' : IDL.Func([], [IDL.Vec(IDL.Text)], ['query']),
-  'getMyProfile' : IDL.Func([], [UserProfile], ['query']),
+  'getMyProfile' : IDL.Func([], [IDL.Opt(UserProfile)], ['query']),
   'getSession' : IDL.Func([IDL.Nat], [StudySession], ['query']),
+  'getSubjectProgress' : IDL.Func([], [IDL.Vec(SubjectProgress)], ['query']),
+  'getSubjects' : IDL.Func([], [IDL.Vec(IDL.Text)], ['query']),
   'getUserProfile' : IDL.Func(
       [IDL.Principal],
       [IDL.Opt(UserProfile)],
       ['query'],
     ),
   'isCallerAdmin' : IDL.Func([], [IDL.Bool], ['query']),
+  'logMCQ' : IDL.Func([IDL.Text, IDL.Nat, IDL.Nat], [], []),
+  'logSubjectProgress' : IDL.Func([IDL.Text, IDL.Nat], [], []),
+  'removeSubject' : IDL.Func([IDL.Text], [], []),
   'respondFriendRequest' : IDL.Func([IDL.Principal, IDL.Bool], [], []),
   'saveCallerUserProfile' : IDL.Func([UserProfile], [], []),
   'sendFriendRequest' : IDL.Func([IDL.Principal], [IDL.Bool], []),
@@ -102,9 +118,19 @@ export const idlFactory = ({ IDL }) => {
     'displayName' : IDL.Text,
     'from' : IDL.Principal,
   });
+  const MCQStats = IDL.Record({
+    'attempted' : IDL.Nat,
+    'subject' : IDL.Text,
+    'correct' : IDL.Nat,
+  });
+  const SubjectProgress = IDL.Record({
+    'subject' : IDL.Text,
+    'totalMinutes' : IDL.Nat,
+  });
   
   return IDL.Service({
     '_initializeAccessControlWithSecret' : IDL.Func([IDL.Text], [], []),
+    'addSubject' : IDL.Func([IDL.Text], [], []),
     'assignCallerUserRole' : IDL.Func([IDL.Principal, UserRole], [], []),
     'assignRole' : IDL.Func([IDL.Principal, UserRole], [], []),
     'createSession' : IDL.Func(
@@ -129,15 +155,21 @@ export const idlFactory = ({ IDL }) => {
         ['query'],
       ),
     'getIncomingRequests' : IDL.Func([], [IDL.Vec(FriendRequest)], ['query']),
+    'getMCQStats' : IDL.Func([], [IDL.Vec(MCQStats)], ['query']),
     'getMotivationalQuotes' : IDL.Func([], [IDL.Vec(IDL.Text)], ['query']),
-    'getMyProfile' : IDL.Func([], [UserProfile], ['query']),
+    'getMyProfile' : IDL.Func([], [IDL.Opt(UserProfile)], ['query']),
     'getSession' : IDL.Func([IDL.Nat], [StudySession], ['query']),
+    'getSubjectProgress' : IDL.Func([], [IDL.Vec(SubjectProgress)], ['query']),
+    'getSubjects' : IDL.Func([], [IDL.Vec(IDL.Text)], ['query']),
     'getUserProfile' : IDL.Func(
         [IDL.Principal],
         [IDL.Opt(UserProfile)],
         ['query'],
       ),
     'isCallerAdmin' : IDL.Func([], [IDL.Bool], ['query']),
+    'logMCQ' : IDL.Func([IDL.Text, IDL.Nat, IDL.Nat], [], []),
+    'logSubjectProgress' : IDL.Func([IDL.Text, IDL.Nat], [], []),
+    'removeSubject' : IDL.Func([IDL.Text], [], []),
     'respondFriendRequest' : IDL.Func([IDL.Principal, IDL.Bool], [], []),
     'saveCallerUserProfile' : IDL.Func([UserProfile], [], []),
     'sendFriendRequest' : IDL.Func([IDL.Principal], [IDL.Bool], []),

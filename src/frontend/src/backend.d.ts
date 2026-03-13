@@ -7,6 +7,15 @@ export interface None {
     __kind__: "None";
 }
 export type Option<T> = Some<T> | None;
+export interface FriendRequest {
+    displayName: string;
+    from: Principal;
+}
+export interface MCQStats {
+    attempted: bigint;
+    subject: string;
+    correct: bigint;
+}
 export interface StudySession {
     subject: string;
     scheduledDate: bigint;
@@ -14,9 +23,9 @@ export interface StudySession {
     durationMinutes: bigint;
     notes?: string;
 }
-export interface FriendRequest {
-    displayName: string;
-    from: Principal;
+export interface SubjectProgress {
+    subject: string;
+    totalMinutes: bigint;
 }
 export interface UserProfile {
     displayName: string;
@@ -33,6 +42,7 @@ export enum UserRole {
     guest = "guest"
 }
 export interface backendInterface {
+    addSubject(name: string): Promise<void>;
     assignCallerUserRole(user: Principal, role: UserRole): Promise<void>;
     assignRole(user: Principal, role: UserRole): Promise<void>;
     createSession(subject: string, scheduledDate: bigint, durationMinutes: bigint, notes: string | null): Promise<bigint>;
@@ -45,11 +55,17 @@ export interface backendInterface {
     getFriendStats(friend: Principal): Promise<UserProfile>;
     getFriends(): Promise<Array<[Principal, UserProfile]>>;
     getIncomingRequests(): Promise<Array<FriendRequest>>;
+    getMCQStats(): Promise<Array<MCQStats>>;
     getMotivationalQuotes(): Promise<Array<string>>;
     getMyProfile(): Promise<UserProfile | null>;
     getSession(id: bigint): Promise<StudySession>;
+    getSubjectProgress(): Promise<Array<SubjectProgress>>;
+    getSubjects(): Promise<Array<string>>;
     getUserProfile(user: Principal): Promise<UserProfile | null>;
     isCallerAdmin(): Promise<boolean>;
+    logMCQ(subject: string, attempted: bigint, correct: bigint): Promise<void>;
+    logSubjectProgress(subject: string, minutes: bigint): Promise<void>;
+    removeSubject(name: string): Promise<void>;
     respondFriendRequest(from: Principal, accept: boolean): Promise<void>;
     saveCallerUserProfile(profile: UserProfile): Promise<void>;
     sendFriendRequest(to: Principal): Promise<boolean>;

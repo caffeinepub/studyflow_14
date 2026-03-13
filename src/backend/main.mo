@@ -7,9 +7,10 @@ import Principal "mo:core/Principal";
 import Runtime "mo:core/Runtime";
 import AccessControl "authorization/access-control";
 import MixinAuthorization "authorization/MixinAuthorization";
+import Migration "migration";
 
-
-
+// Run migration on upgrade
+(with migration = Migration.run)
 actor {
   type StudySession = {
     subject : Text;
@@ -22,6 +23,17 @@ actor {
   type StudyStat = {
     date : Text;
     totalMinutes : Nat;
+  };
+
+  type SubjectProgress = {
+    subject : Text;
+    totalMinutes : Nat;
+  };
+
+  type MCQStats = {
+    subject : Text;
+    attempted : Nat;
+    correct : Nat;
   };
 
   public type UserProfile = {
@@ -64,6 +76,11 @@ actor {
   let friends = Map.empty<Principal, List.List<Principal>>();
   let friendRequests = Map.empty<Principal, List.List<FriendRequest>>();
   var sessionIdCounter = 0;
+
+  // New subject and MCQ tracking data structures
+  let subjects = Map.empty<Principal, List.List<Text>>();
+  let subjectProgress = Map.empty<Principal, List.List<SubjectProgress>>();
+  let mcqStats = Map.empty<Principal, List.List<MCQStats>>();
 
   // Initialize the user system state
   let accessControlState = AccessControl.initState();
@@ -381,6 +398,128 @@ actor {
   // Motivation - public access allowed for guests
   public query ({ caller }) func getMotivationalQuotes() : async [Text] {
     motivationalQuotes;
+  };
+
+  // StudyFlow New Features
+  public shared ({ caller }) func addSubject(name : Text) : async () {
+    ensureRegistered(caller);
+    let userSubjects = switch (subjects.get(caller)) {
+      case (null) { List.empty<Text>() };
+      case (?list) { list };
+    };
+
+    if (userSubjects.any(func(subject) { subject == name })) {
+      Runtime.trap("Subject already exists");
+    };
+
+    userSubjects.add(name);
+    subjects.add(caller, userSubjects);
+  };
+
+  public shared ({ caller }) func removeSubject(name : Text) : async () {
+    ensureRegistered(caller);
+
+    let userSubjects = switch (subjects.get(caller)) {
+      case (null) { List.empty<Text>() };
+      case (?list) { list };
+    };
+
+    let updatedSubjects = userSubjects.filter(func(subject) { subject != name });
+    subjects.add(caller, updatedSubjects);
+  };
+
+  public query ({ caller }) func getSubjects() : async [Text] {
+    switch (subjects.get(caller)) {
+      case (null) { [] };
+      case (?userSubjects) { userSubjects.toArray() };
+    };
+  };
+
+  public shared ({ caller }) func logSubjectProgress(subject : Text, minutes : Nat) : async () {
+    ensureRegistered(caller);
+
+    let userProgress = switch (subjectProgress.get(caller)) {
+      case (null) { List.empty<SubjectProgress>() };
+      case (?list) { list };
+    };
+
+    let existing = userProgress.toArray().find(func(p) { p.subject == subject });
+
+    let updatedProgress = switch (existing) {
+      case (null) {
+        let newProg : SubjectProgress = {
+          subject;
+          totalMinutes = minutes;
+        };
+        userProgress.add(newProg);
+        userProgress;
+      };
+      case (?_) {
+        userProgress.map<SubjectProgress, SubjectProgress>(
+          func(prog) {
+            if (prog.subject == subject) { { prog with totalMinutes = prog.totalMinutes + minutes } } else {
+              prog;
+            };
+          }
+        );
+      };
+    };
+
+    subjectProgress.add(caller, updatedProgress);
+  };
+
+  public shared ({ caller }) func logMCQ(subject : Text, attempted : Nat, correct : Nat) : async () {
+    ensureRegistered(caller);
+
+    let userStats = switch (mcqStats.get(caller)) {
+      case (null) { List.empty<MCQStats>() };
+      case (?list) { list };
+    };
+
+    let existing = userStats.toArray().find(func(s) { s.subject == subject });
+
+    let updatedStats = switch (existing) {
+      case (null) {
+        let newStats : MCQStats = {
+          subject;
+          attempted;
+          correct;
+        };
+        userStats.add(newStats);
+        userStats;
+      };
+      case (?_) {
+        userStats.map<MCQStats, MCQStats>(
+          func(stat) {
+            if (stat.subject == subject) {
+              {
+                stat with
+                attempted = stat.attempted + attempted;
+                correct = stat.correct + correct;
+              };
+            } else {
+              stat;
+            };
+          }
+        );
+      };
+    };
+
+    mcqStats.add(caller, updatedStats);
+  };
+
+  public query ({ caller }) func getSubjectProgress() : async [SubjectProgress] {
+    switch (subjectProgress.get(caller)) {
+      case (null) { [] };
+      case (?userProgress) { userProgress.toArray() };
+    };
+  };
+
+  public query ({ caller }) func getMCQStats() : async [MCQStats] {
+    switch (mcqStats.get(caller)) {
+      case (null) { [] };
+      case (?userStats) { userStats.toArray() };
+    };
   };
 
   // Admin function to assign roles
