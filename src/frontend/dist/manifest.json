@@ -1,0 +1,23 @@
+{
+  "name": "StudyFlow",
+  "short_name": "StudyFlow",
+  "description": "Your all-in-one study companion with timer, planner, music, and AI chat.",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0f0f1a",
+  "theme_color": "#7c3aed",
+  "icons": [
+    {
+      "src": "/assets/generated/studyflow-icon.dim_512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/assets/generated/studyflow-icon.dim_512x512.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    }
+  ]
+}
