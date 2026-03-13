@@ -26,25 +26,13 @@ export function useActor() {
       };
 
       const actor = await createActorWithConfig(actorOptions);
-      // Attempt to initialize access control, but don't fail if the method
-      // doesn't exist or throws — the actor is still usable for profile/friend calls.
-      try {
-        const adminToken = getSecretParameter("caffeineAdminToken") || "";
-        const actorWithInit = actor as backendInterface & {
-          _initializeAccessControlWithSecret?: (token: string) => Promise<void>;
-        };
-        if (
-          typeof actorWithInit._initializeAccessControlWithSecret === "function"
-        ) {
-          await actorWithInit._initializeAccessControlWithSecret(adminToken);
-        }
-      } catch {
-        // Non-fatal: continue with the actor as-is
-      }
+      const adminToken = getSecretParameter("caffeineAdminToken") || "";
+      await actor._initializeAccessControlWithSecret(adminToken);
       return actor;
     },
     // Only refetch when identity changes
     staleTime: Number.POSITIVE_INFINITY,
+    // This will cause the actor to be recreated when the identity changes
     enabled: true,
   });
 

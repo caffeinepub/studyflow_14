@@ -8,26 +8,17 @@ import {
   Music2,
   Sun,
   Timer,
-  Users,
 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import AIChatTab from "./components/AIChatTab";
 import CalendarTab from "./components/CalendarTab";
-import FriendsTab from "./components/FriendsTab";
 import HomeTab from "./components/HomeTab";
 import MusicTab from "./components/MusicTab";
 import PlannerTab from "./components/PlannerTab";
 import TimerTab from "./components/TimerTab";
 import { useTheme } from "./hooks/useTheme";
 
-type Tab =
-  | "home"
-  | "timer"
-  | "planner"
-  | "music"
-  | "calendar"
-  | "chat"
-  | "friends";
+type Tab = "home" | "timer" | "planner" | "music" | "calendar" | "chat";
 
 const STREAMS = [
   {
@@ -78,7 +69,6 @@ const NAV_ITEMS: {
   { id: "calendar", label: "Calendar", Icon: CalendarDays },
   { id: "music", label: "Music", Icon: Music2 },
   { id: "chat", label: "AI Chat", Icon: MessageSquare },
-  { id: "friends", label: "Friends", Icon: Users },
 ];
 
 export default function App() {
@@ -175,7 +165,6 @@ export default function App() {
           />
         )}
         {activeTab === "chat" && <AIChatTab />}
-        {activeTab === "friends" && <FriendsTab />}
       </main>
       <nav
         className="fixed bottom-0 left-0 right-0 z-50 glass border-t border-border/50"
